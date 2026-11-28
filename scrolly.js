@@ -202,6 +202,17 @@
     // the button at the bottom of the page opens the same form (its booking link stays as a fallback)
     var closer = document.querySelector('#app .closer .btn-primary');
     if (closer) closer.classList.add('hq-open');
+    function openForm() {
+      var d = document.querySelector('.hq-dlg');
+      if (!d || d.open) return;
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      var first = d.querySelector('.hq-step.on input'); if (first) first.focus();
+    }
+    if (location.hash === '#contact') setTimeout(openForm, 300);
+    if (!window.__hqHash) {
+      window.__hqHash = true;
+      window.addEventListener('hashchange', function () { if (location.hash === '#contact') setTimeout(openForm, 150); });
+    }
     if (!window.__hqOpen) {
       window.__hqOpen = true;
       document.addEventListener('click', function (e) {
@@ -228,6 +239,8 @@
     // into the first caption and put the video where the old opening section was.
     var content = hero.querySelector('.wrap > div');
     if (content) {
+      var lede = content.querySelector('.lede');
+      if (lede) lede.remove(); // the welcome line above says it already
       var ctas = content.querySelector('.ctas');
       if (ctas) ctas.remove(); // no buttons on the video; the consultation button lives under it
       sec.querySelector('.scrolly-hero').appendChild(content);
@@ -241,8 +254,10 @@
   function start() {
     mount();
     // the home page can redraw itself (e.g. language switch); put the section back if it disappears
-    var app = document.getElementById('app');
-    if (app && 'MutationObserver' in window) new MutationObserver(function () { mount(); }).observe(app, { childList: true });
+    // the home page redraws itself when its menu links change the #address (the whole page is replaced),
+    // so watch the page root, not only the content area
+    var root = document.getElementById('root') || document.getElementById('app');
+    if (root && 'MutationObserver' in window) new MutationObserver(function () { mount(); }).observe(root, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
