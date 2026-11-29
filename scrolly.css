@@ -154,3 +154,4 @@
   .scrolly-logo{top:clamp(16px,3vh,28px);right:clamp(20px,3vw,48px);width:clamp(130px,12vw,180px)}
   .scrolly-copy{top:calc(clamp(16px,3vh,28px) + clamp(130px,12vw,180px)*.88 + 14px)}
 }
+.hq-wa{margin-top:12px;background:#25D366!important;color:#fff!important;border:0}

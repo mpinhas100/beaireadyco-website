@@ -100,6 +100,7 @@
   // ---------- "What do you need?" form (opens from the button under the video) ----------
   var SERVICES = ['AI strategy & consulting', 'AI receptionist / voice & text AI', 'Website design', 'Automation & AI agents',
     'AI marketing', 'AI training for teams', 'AI classes for kids', 'Creative studio (videos & content)', 'Not sure yet'];
+  var WHATSAPP = '13476760158'; // Marina's WhatsApp (US +1 347 676 0158)
   var NEEDS = {
     'AI strategy & consulting': ['Find where AI fits my business', 'Build a step-by-step AI plan', 'Choose the right AI tools'],
     'AI receptionist / voice & text AI': ['Answer calls after hours', 'Text back missed calls', 'Book appointments automatically'],
@@ -175,6 +176,13 @@
       if (v('phone').replace(/\D/g, '').length < 7) return err('Please add your phone number.');
       if (v('_honey')) return;
       var btn = f.querySelector('.hq-send'), services = picked().join(', ');
+      // WhatsApp: open a chat to Marina with the answers already typed in (the visitor taps send there)
+      var waText = 'Hi BeAIReadyCo! I filled in your website form.\n\n' +
+        'Name: ' + v('name') + (v('business') ? '\nBusiness: ' + v('business') : '') +
+        '\nService: ' + services + '\nHelp with: ' + (needs().join(', ') || '-') +
+        (v('need') ? '\nMore: ' + v('need') : '') + '\nEmail: ' + v('email') + '\nPhone: ' + v('phone');
+      var waUrl = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(waText);
+      try { window.open(waUrl, '_blank', 'noopener'); } catch (x) {}
       btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';
       fetch('https://formsubmit.co/ajax/beaireadyco@gmail.com', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -183,7 +191,8 @@
           email: v('email'), phone: v('phone'), page: 'Home page' })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success === 'false' || j.success === false) throw 0; }); })
         .then(function () {
-          f.innerHTML = '<p class="hq-done"><b>Thank you!</b> We got your answers and will be in touch soon.</p>';
+          f.innerHTML = '<p class="hq-done"><b>Thank you!</b> We got your answers and will be in touch soon.</p>' +
+            '<a class="btn hq-wa" href="' + waUrl + '" target="_blank" rel="noopener">Also send on WhatsApp</a>';
         })
         .catch(function () { err("That didn't send. Please email BeAIReadyCo@gmail.com or try again."); })
         .finally(function () { if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Send'; } });
